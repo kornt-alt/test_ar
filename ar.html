@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <link rel="icon" href="data:,">
+  <title>AR Camera</title>
+  <script src="vendor/aframe.min.js"></script>
+  <script src="vendor/aframe-ar.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap');
+    body { margin: 0; overflow: hidden; font-family: 'Prompt', system-ui, sans-serif; }
+    #status {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 10; padding: 8px 18px; border-radius: 999px;
+      background: rgba(255,255,255,.92); color: #0B1F3A; font-size: .95rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15); white-space: nowrap;
+    }
+    #status.found { color: #1F7A4D; }
+    #status.lost  { color: #C42032; }
+    #back {
+      position: fixed; bottom: 20px; left: 16px; z-index: 10;
+      padding: 8px 16px; border-radius: 8px; background: #1B4FA0; color: #fff;
+      text-decoration: none; font-size: .9rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="status">กำลังเปิดกล้อง…</div>
+  <a id="back" href="index.html">← กลับ</a>
+
+  <a-scene
+    embedded
+    vr-mode-ui="enabled: false"
+    renderer="logarithmicDepthBuffer: true; colorManagement: true;"
+    arjs="sourceType: webcam; debugUIEnabled: false; cameraParametersUrl: data/camera_para.dat;">
+
+    <a-entity light="type: ambient; intensity: 0.8"></a-entity>
+    <a-entity light="type: directional; intensity: 0.8" position="1 2 1"></a-entity>
+
+    <!-- marker Hiro (ไฟล์ pattern อยู่ใน data/ ไม่โหลดจากเน็ต) -->
+    <a-marker id="marker" type="pattern" url="data/patt.hiro" smooth="true">
+      <a-entity id="model"></a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <script>
+  (function () {
+    // ===== ตั้งค่าโมเดล — เปลี่ยนโมเดลแก้ตรงนี้จุดเดียว =====
+    var MODEL = {
+      src: 'models/duck.glb',   // วางไฟล์ .glb ใหม่ใน models/ แล้วแก้ชื่อตรงนี้
+      scale: '0.2 0.2 0.2',     // marker กว้าง 1 หน่วย — ปรับให้ขนาดพอดี
+      position: '0 0 0',
+      rotation: '0 0 0',
+      spin: true                // หมุนรอบตัวเองช้า ๆ
+    };
+    // ======================================================
+
+    var model = document.getElementById('model');
+    model.setAttribute('gltf-model', MODEL.src);
+    model.setAttribute('scale', MODEL.scale);
+    model.setAttribute('position', MODEL.position);
+    model.setAttribute('rotation', MODEL.rotation);
+    if (MODEL.spin) {
+      model.setAttribute('animation', 'property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear');
+    }
+
+    var statusEl = document.getElementById('status');
+    function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = cls || ''; }
+
+    model.addEventListener('model-error', function () {
+      setStatus('โหลดโมเดลไม่ได้: ' + MODEL.src, 'lost');
+    });
+
+    window.addEventListener('arjs-video-loaded', function () {
+      setStatus('ส่องกล้องไปที่ marker', 'lost');
+    });
+    window.addEventListener('camera-error', function () {
+      setStatus('เปิดกล้องไม่ได้ — อนุญาตกล้อง และเปิดผ่าน https', 'lost');
+    });
+
+    var marker = document.getElementById('marker');
+    marker.addEventListener('markerFound', function () { setStatus('เจอ marker แล้ว', 'found'); });
+    marker.addEventListener('markerLost',  function () { setStatus('ส่องกล้องไปที่ marker', 'lost'); });
+  })();
+  </script>
+</body>
+</html>

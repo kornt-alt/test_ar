@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>AR Marker</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/qrcode.min.js"></script>
+</head>
+<body>
+  <main class="wrap marker-sheet">
+    <h1>Marker สำหรับส่อง AR</h1>
+    <img src="assets/hiro.png" alt="Hiro marker">
+
+    <p>สแกน QR เพื่อเปิดกล้อง AR บนมือถือ</p>
+    <div id="qr"></div>
+    <p id="qr-url"></p>
+
+    <div class="no-print">
+      <button class="btn primary" onclick="window.print()">พิมพ์หน้านี้</button>
+      <a class="btn" href="index.html">กลับหน้าแรก</a>
+    </div>
+  </main>
+
+  <script>
+    // URL ของ ar.html ในโฟลเดอร์เดียวกับหน้านี้ (ใช้ได้ทั้ง localhost และ GitHub Pages)
+    var arUrl = new URL('ar.html', window.location.href).href;
+    new QRCode(document.getElementById('qr'), { text: arUrl, width: 180, height: 180 });
+    document.getElementById('qr-url').textContent = arUrl;
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap');
+
+:root {
+  --blue: #1B4FA0;
+  --red: #C42032;
+  --green: #1F7A4D;
+  --ink: #0B1F3A;
+  --line: #d9e1ee;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Prompt', system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  line-height: 1.6;
+}
+
+.wrap { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; }
+
+h1 { color: var(--blue); font-size: 1.7rem; margin: 0 0 4px; }
+h1 small { display: block; font-size: .95rem; font-weight: 400; color: #4a5b75; }
+
+.steps { list-style: none; padding: 0; margin: 28px 0; counter-reset: s; }
+.steps li {
+  counter-increment: s;
+  position: relative;
+  padding: 14px 16px 14px 60px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.steps li::before {
+  content: counter(s);
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--red); color: #fff; font-weight: 600;
+  display: grid; place-items: center;
+}
+
+.btn {
+  display: block; width: 100%;
+  padding: 16px; margin-bottom: 12px;
+  border-radius: 10px; border: 2px solid var(--blue);
+  font: 600 1.1rem 'Prompt', sans-serif; text-align: center; text-decoration: none;
+  color: var(--blue); background: #fff; cursor: pointer;
+}
+.btn.primary { background: var(--blue); color: #fff; }
+
+.note { font-size: .85rem; color: #4a5b75; }
+.note b { color: var(--red); }
+
+/* marker page */
+.marker-sheet { text-align: center; }
+.marker-sheet img { width: 80%; max-width: 420px; display: block; margin: 16px auto; }
+#qr { display: inline-block; padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; }
+#qr-url { font-size: .8rem; word-break: break-all; color: #4a5b75; }
+
+@media print {
+  .no-print { display: none !important; }
+  .marker-sheet img { width: 12cm; }
+}
