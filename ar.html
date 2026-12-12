@@ -33,14 +33,21 @@
     embedded
     vr-mode-ui="enabled: false"
     renderer="logarithmicDepthBuffer: true; colorManagement: true;"
-    arjs="sourceType: webcam; debugUIEnabled: false; cameraParametersUrl: data/camera_para.dat;">
+    arjs="sourceType: webcam; debugUIEnabled: false; cameraParametersUrl: data/camera_para.dat;"
+    cursor="rayOrigin: mouse; fuse: false"
+    raycaster="objects: .clickable">
 
     <a-entity light="type: ambient; intensity: 0.8"></a-entity>
     <a-entity light="type: directional; intensity: 0.8" position="1 2 1"></a-entity>
 
     <!-- marker Hiro (ไฟล์ pattern อยู่ใน data/ ไม่โหลดจากเน็ต) -->
     <a-marker id="marker" type="pattern" url="data/patt.hiro" smooth="true">
-      <a-entity id="model"></a-entity>
+      <!-- runner = ตำแหน่ง/ทิศที่วิ่ง · hopper = กระโดด · model = ตัวโมเดล (กดได้) -->
+      <a-entity id="runner">
+        <a-entity id="hopper">
+          <a-entity id="model" class="clickable"></a-entity>
+        </a-entity>
+      </a-entity>
     </a-marker>
 
     <a-entity camera></a-entity>
@@ -54,7 +61,11 @@
       scale: '0.2 0.2 0.2',     // marker กว้าง 1 หน่วย — ปรับให้ขนาดพอดี
       position: '0 0 0',
       rotation: '0 0 0',
-      spin: true                // หมุนรอบตัวเองช้า ๆ
+      spin: true,               // หมุนรอบตัวเองช้า ๆ
+      flee: true,               // กดที่โมเดลแล้ววิ่งหนี
+      fleeRange: 0.7,           // วิ่งได้ไกลสุดจากกลาง marker (marker = ±0.5)
+      fleeMinDist: 0.4,         // วิ่งหนีอย่างน้อยเท่านี้ต่อครั้ง
+      faceOffset: -90           // องศาที่ต้องหมุนให้หัวโมเดลชี้ไปทางที่วิ่ง (แล้วแต่โมเดล)
     };
     // ======================================================
 
@@ -66,6 +77,38 @@
     if (MODEL.spin) {
       model.setAttribute('animation', 'property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear');
     }
+
+    // ----- กดแล้ววิ่งหนี -----
+    var runner = document.getElementById('runner');
+    var hopper = document.getElementById('hopper');
+    var resumeTimer = null;
+    hopper.setAttribute('animation__hop',
+      'property: position; from: 0 0 0; to: 0 0.35 0; dur: 180; dir: alternate; loop: 2; easing: easeOutQuad; startEvents: hop');
+
+    function flee() {
+      var cur = runner.object3D.position, x, z, tries = 0;
+      do {   // สุ่มจุดใหม่ที่ห่างจากเดิมพอสมควร
+        x = (Math.random() * 2 - 1) * MODEL.fleeRange;
+        z = (Math.random() * 2 - 1) * MODEL.fleeRange;
+      } while (Math.hypot(x - cur.x, z - cur.z) < MODEL.fleeMinDist && ++tries < 20);
+
+      // หันหน้าไปทางที่วิ่ง (หยุดหมุนรอบตัวชั่วคราว)
+      var yaw = Math.atan2(x - cur.x, z - cur.z) * 180 / Math.PI + MODEL.faceOffset;
+      if (MODEL.spin) model.removeAttribute('animation');
+      model.setAttribute('rotation', MODEL.rotation);
+      runner.setAttribute('rotation', '0 ' + yaw + ' 0');
+
+      runner.setAttribute('animation__run',
+        'property: position; to: ' + x + ' 0 ' + z + '; dur: 550; easing: easeOutQuad');
+      hopper.emit('hop');
+      setStatus('เป็ดหนีแล้ว! ลองกดอีก', 'found');
+
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(function () {
+        if (MODEL.spin) model.setAttribute('animation', 'property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear');
+      }, 2500);
+    }
+    if (MODEL.flee) model.addEventListener('click', flee);
 
     var statusEl = document.getElementById('status');
     function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = cls || ''; }

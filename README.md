@@ -29,6 +29,7 @@ npx http-server -p 8080
 
 1. วางไฟล์ `.glb` ใน `models/`
 2. แก้บล็อก `MODEL` ด้านล่างของ `ar.html` (`src`, `scale`, `rotation`)
+3. กดโมเดลแล้ววิ่งหนี: `flee: false` เพื่อปิด · `fleeRange` ระยะวิ่งไกลสุด · `faceOffset` ปรับถ้าโมเดลวิ่งถอยหลัง/วิ่งตะแคง
 
 มีแต่ `.obj` / `.fbx` / `.stl` → เปิดใน Blender แล้ว File → Export → glTF 2.0 (เลือก format **glTF Binary (.glb)**)
 ไฟล์ควรเล็ก (< 10 MB) เพราะมือถือโหลดผ่านเน็ต
